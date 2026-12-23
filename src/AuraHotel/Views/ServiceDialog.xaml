@@ -1,0 +1,141 @@
+﻿<ui:FluentWindow x:Class="AuraHotel.Views.ServiceDialog"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="{Binding Title}"
+                 Width="460"
+                 SizeToContent="Height"
+                 ResizeMode="NoResize"
+                 WindowStartupLocation="CenterOwner"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Default"
+                 ExtendsContentIntoTitleBar="True"
+                 Background="{StaticResource AppSurfaceBrush}"
+                 Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0"
+                     Height="44"
+                     Padding="12,0,0,0"
+                     Title="{Binding Title}"
+                     ShowMaximize="False"
+                     CanMaximize="False"
+                     ShowMinimize="False" />
+
+        <Border Grid.Row="1"
+                Style="{StaticResource CardSurfaceBorderStyle}"
+                Margin="24,8,24,24">
+            <StackPanel>
+                <!-- Header: Icon + Tiêu đề + Mô tả -->
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="40"
+                            Height="40"
+                            CornerRadius="{StaticResource CornerRadiusMd}"
+                            Background="{StaticResource AccentTintBrush}"
+                            BorderBrush="{StaticResource CardStrokeBrush}"
+                            BorderThickness="1"
+                            VerticalAlignment="Center">
+                        <ui:SymbolIcon Symbol="DrinkCoffee24"
+                                       FontSize="20"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+                        <TextBlock Text="{Binding Title}"
+                                   Style="{StaticResource SectionTitleTextStyle}" />
+                        <TextBlock Text="{Binding SubtitleText}"
+                                   Style="{StaticResource CaptionTextStyle}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- InfoBar báo lỗi DB -->
+                <ui:InfoBar Style="{StaticResource StatusInfoBarStyle}"
+                            Margin="0,16,0,0"
+                            IsOpen="{Binding HasError, Mode=OneWay}"
+                            Severity="Error"
+                            Message="{Binding ErrorMessage}"
+                            Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                <!-- 1. Tên dịch vụ * -->
+                <StackPanel Margin="0,16,0,0">
+                    <TextBlock Text="Tên dịch vụ *"
+                               Style="{StaticResource BodyStrongTextStyle}"
+                               Margin="0,0,0,8" />
+                    <ui:TextBox x:Name="ServiceNameInput"
+                                Text="{Binding ServiceName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="Nhập tên dịch vụ"
+                                MaxLength="100"
+                                ClearButtonEnabled="True"
+                                IsEnabled="{Binding IsNotSaving}"
+                                MinHeight="36"
+                                Padding="12,8" />
+                    <TextBlock Text="{Binding ServiceNameError}"
+                               Style="{StaticResource InlineErrorTextStyle}"
+                               Visibility="{Binding HasServiceNameError, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </StackPanel>
+
+                <!-- 2. Đơn giá * -->
+                <StackPanel Margin="0,16,0,0">
+                    <TextBlock Text="Đơn giá *"
+                               Style="{StaticResource BodyStrongTextStyle}"
+                               Margin="0,0,0,8" />
+                    <ui:TextBox x:Name="PriceInput"
+                                Text="{Binding PriceInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="Ví dụ: 50000 (nhập 0 nếu miễn phí)"
+                                ClearButtonEnabled="True"
+                                IsEnabled="{Binding IsNotSaving}"
+                                MinHeight="36"
+                                Padding="12,8" />
+                    <TextBlock Text="{Binding PriceError}"
+                               Style="{StaticResource InlineErrorTextStyle}"
+                               Visibility="{Binding HasPriceError, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </StackPanel>
+
+                <!-- Trạng thái đang lưu -->
+                <Border Background="{StaticResource SubtleSurfaceBrush}"
+                        BorderBrush="{StaticResource CardStrokeBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource CornerRadiusMd}"
+                        Padding="12"
+                        Margin="0,16,0,0"
+                        Visibility="{Binding IsSaving, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <ui:ProgressRing Style="{StaticResource LoadingProgressRingStyle}" />
+                        <TextBlock Text="Đang lưu thông tin dịch vụ..."
+                                   Style="{StaticResource CaptionTextStyle}"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Hàng nút dưới cùng -->
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Margin="0,24,0,0">
+                    <ui:Button Appearance="Secondary"
+                               IsCancel="True"
+                               Command="{Binding CancelCommand}"
+                               IsEnabled="{Binding IsNotSaving}"
+                               Content="Hủy"
+                               MinWidth="96"
+                               MinHeight="36"
+                               Padding="16,8" />
+
+                    <ui:Button Appearance="Primary"
+                               IsDefault="True"
+                               Command="{Binding SaveCommand}"
+                               Content="{Binding SaveButtonText}"
+                               MinWidth="96"
+                               MinHeight="36"
+                               Padding="16,8"
+                               Margin="12,0,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</ui:FluentWindow>
