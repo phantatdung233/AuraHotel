@@ -1,0 +1,264 @@
+﻿<ui:FluentWindow x:Class="AuraHotel.Views.BookingDialog"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="{Binding Title}"
+                 SizeToContent="WidthAndHeight"
+                 ResizeMode="NoResize"
+                 WindowStartupLocation="CenterOwner"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Default"
+                 ExtendsContentIntoTitleBar="True"
+                 Background="{StaticResource AppSurfaceBrush}"
+                 Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0"
+                     Height="44"
+                     Padding="12,0,0,0"
+                     Title="{Binding Title}"
+                     ShowMaximize="False"
+                     CanMaximize="False"
+                     ShowMinimize="False" />
+
+        <StackPanel Grid.Row="1" Margin="24,8,24,24">
+            <TextBlock Text="{Binding RoomHeaderContext}"
+                       Style="{StaticResource CaptionTextStyle}"
+                       Margin="0,0,0,8"
+                       Visibility="{Binding ShowRoomHeaderContext, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="520" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- CỘT TRÁI: Thông tin khách & lịch lưu trú (khớp Ảnh 1-8) -->
+                <Border Grid.Column="0"
+                        Style="{StaticResource CardSurfaceBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Thông tin khách &amp; lịch lưu trú"
+                                   Style="{StaticResource SubtitleTextStyle}" />
+
+                        <!-- Khách hàng * + Ô tìm + Nút Thêm khách -->
+                        <StackPanel Margin="0,16,0,0">
+                            <TextBlock Text="Khách hàng *"
+                                       Style="{StaticResource BodyStrongTextStyle}"
+                                       Margin="0,0,0,8" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <ui:TextBox Grid.Column="0"
+                                            Text="{Binding CustomerSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            PlaceholderText="Tìm khách theo tên hoặc CCCD..."
+                                            Icon="{ui:SymbolIcon Search24}"
+                                            ClearButtonEnabled="True"
+                                            IsEnabled="{Binding IsNotSaving}"
+                                            MinHeight="36"
+                                            Padding="12,8" />
+
+                                <ui:Button Grid.Column="1"
+                                           Appearance="Secondary"
+                                           Command="{Binding RequestQuickCreateCustomerCommand}"
+                                           Content="Thêm khách"
+                                           MinHeight="36"
+                                           Padding="12,8"
+                                           Margin="8,0,0,0" />
+                            </Grid>
+
+                            <ComboBox ItemsSource="{Binding FilteredCustomers}"
+                                      SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
+                                      DisplayMemberPath="FullName"
+                                      IsEnabled="{Binding IsNotSaving}"
+                                      MinHeight="36"
+                                      Margin="0,8,0,0" />
+
+                            <TextBlock Text="{Binding SelectedCustomerHint}"
+                                       Style="{StaticResource CaptionTextStyle}"
+                                       Margin="0,4,0,0" />
+
+                            <TextBlock Text="{Binding CustomerError}"
+                                       Style="{StaticResource InlineErrorTextStyle}"
+                                       Visibility="{Binding HasCustomerError, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </StackPanel>
+
+                        <!-- Ngày nhận & Ngày trả -->
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Ngày nhận phòng *"
+                                           Style="{StaticResource BodyStrongTextStyle}"
+                                           Margin="0,0,0,8" />
+                                <DatePicker SelectedDate="{Binding CheckInDate, Mode=TwoWay}"
+                                            IsEnabled="{Binding IsNotSaving}"
+                                            MinHeight="36" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Ngày trả phòng *"
+                                           Style="{StaticResource BodyStrongTextStyle}"
+                                           Margin="0,0,0,8" />
+                                <DatePicker SelectedDate="{Binding CheckOutDate, Mode=TwoWay}"
+                                            IsEnabled="{Binding IsNotSaving}"
+                                            MinHeight="36" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Phòng theo ngày lưu trú * -->
+                        <StackPanel Margin="0,16,0,0">
+                            <TextBlock Text="Phòng theo ngày lưu trú *"
+                                       Style="{StaticResource BodyStrongTextStyle}"
+                                       Margin="0,0,0,8" />
+                            <ComboBox ItemsSource="{Binding RoomOptions}"
+                                      SelectedItem="{Binding SelectedRoomOption, Mode=TwoWay}"
+                                      DisplayMemberPath="DisplayText"
+                                      IsEnabled="{Binding IsNotSaving}"
+                                      MinHeight="36" />
+                            <TextBlock Text="{Binding RoomAvailabilityHint}"
+                                       Style="{StaticResource CaptionTextStyle}"
+                                       Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding RoomError}"
+                                       Style="{StaticResource InlineErrorTextStyle}"
+                                       Visibility="{Binding HasRoomError, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </StackPanel>
+
+                        <!-- Card Tạm tính xanh nhạt -->
+                        <Border Background="{StaticResource AccentTintBrush}"
+                                BorderBrush="{StaticResource CardStrokeBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource CornerRadiusMd}"
+                                Padding="16,12"
+                                Margin="0,16,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Tạm tính"
+                                               Style="{StaticResource BodyStrongTextStyle}" />
+                                    <TextBlock Text="{Binding EstimateDetailText}"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Margin="0,4,0,0" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding EstimatedChargeDisplay}"
+                                           Style="{StaticResource SubtitleTextStyle}"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <!-- InfoBar Cảnh báo quá khứ (Warning) -->
+                        <ui:InfoBar Style="{StaticResource StatusInfoBarStyle}"
+                                    Margin="0,16,0,0"
+                                    IsOpen="{Binding ShowPastDateWarning, Mode=OneWay}"
+                                    Severity="Warning"
+                                    Title="Kiểm tra ngày nhận phòng"
+                                    Message="Ngày nhận phòng đang ở quá khứ. Đây là cảnh báo, không chặn xác nhận."
+                                    Visibility="{Binding ShowPastDateWarning, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <!-- InfoBar Lỗi trùng lịch / Lỗi ngày (Error) -->
+                        <ui:InfoBar Style="{StaticResource StatusInfoBarStyle}"
+                                    Margin="0,16,0,0"
+                                    IsOpen="{Binding HasError, Mode=OneWay}"
+                                    Severity="Error"
+                                    Title="{Binding ErrorTitle}"
+                                    Message="{Binding ErrorMessage}"
+                                    Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <!-- Hàng nút dưới cùng -->
+                        <Grid Margin="0,24,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <ui:Button Grid.Column="0"
+                                       Appearance="Secondary"
+                                       IsCancel="True"
+                                       Command="{Binding CancelCommand}"
+                                       IsEnabled="{Binding IsNotSaving}"
+                                       Content="Hủy"
+                                       MinWidth="96"
+                                       MinHeight="36"
+                                       Padding="16,8" />
+
+                            <ui:Button Grid.Column="2"
+                                       Appearance="Primary"
+                                       IsDefault="True"
+                                       Command="{Binding ConfirmCommand}"
+                                       Content="Xác nhận"
+                                       MinWidth="148"
+                                       MinHeight="36"
+                                       Padding="24,8" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- CỘT PHẢI: Tóm tắt đặt phòng (hiện khi đặt từ BookingView) -->
+                <Border Grid.Column="1"
+                        Width="260"
+                        Style="{StaticResource CardSurfaceBorderStyle}"
+                        Margin="16,0,0,0"
+                        VerticalAlignment="Stretch"
+                        Visibility="{Binding ShowSummaryPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="Tóm tắt đặt phòng"
+                                   Style="{StaticResource SubtitleTextStyle}" />
+
+                        <TextBlock Text="Khách hàng"
+                                   Style="{StaticResource CaptionTextStyle}"
+                                   Margin="0,16,0,4" />
+                        <TextBlock Text="{Binding SummaryCustomerText}"
+                                   Style="{StaticResource BodyStrongTextStyle}"
+                                   TextWrapping="Wrap" />
+
+                        <TextBlock Text="Phòng"
+                                   Style="{StaticResource CaptionTextStyle}"
+                                   Margin="0,12,0,4" />
+                        <TextBlock Text="{Binding SummaryRoomText}"
+                                   Style="{StaticResource BodyStrongTextStyle}" />
+
+                        <TextBlock Text="Khoảng lưu trú"
+                                   Style="{StaticResource CaptionTextStyle}"
+                                   Margin="0,12,0,4" />
+                        <TextBlock Text="{Binding SummaryStayRangeText}"
+                                   Style="{StaticResource BodyStrongTextStyle}"
+                                   TextWrapping="Wrap" />
+
+                        <TextBlock Text="Tiền phòng tạm tính"
+                                   Style="{StaticResource CaptionTextStyle}"
+                                   Margin="0,12,0,4" />
+                        <TextBlock Text="{Binding EstimatedChargeDisplay}"
+                                   Style="{StaticResource SectionTitleTextStyle}"
+                                   Foreground="{StaticResource AccentBrush}" />
+
+                        <TextBlock Text="{Binding SummaryReadinessText}"
+                                   Style="{StaticResource BodyStrongTextStyle}"
+                                   Margin="0,8,0,0" />
+
+                        <Border Style="{StaticResource HairlineDividerStyle}" Margin="0,16,0,12" />
+
+                        <TextBlock Text="Ngày trả sau ngày nhận ít nhất 1 ngày. Đặt liền kề hợp lệ; dịch vụ tính riêng."
+                                   Style="{StaticResource CaptionTextStyle}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>
